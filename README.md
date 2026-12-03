@@ -10,6 +10,10 @@
 [![Docker Pulls](https://img.shields.io/docker/pulls/caol64/wenyan-cli)](https://hub.docker.com/r/caol64/wenyan-cli)
 [![Stars](https://img.shields.io/github/stars/caol64/wenyan-cli?style=social)](https://github.com/caol64/wenyan-cli)
 
+<video src="./demo/wenyan-demo.mp4" controls width="100%">
+  您的浏览器不支持视频播放，请<a href="./demo/wenyan-demo.mp4">下载演示视频</a>观看。
+</video>
+
 ## 简介
 
 **[文颜（Wenyan）](https://wenyan.yuzhi.tech)** 是一款多平台 Markdown 排版与发布工具，支持将 Markdown 一键转换并发布至：
