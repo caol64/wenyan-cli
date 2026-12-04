@@ -10,9 +10,7 @@
 [![Docker Pulls](https://img.shields.io/docker/pulls/caol64/wenyan-cli)](https://hub.docker.com/r/caol64/wenyan-cli)
 [![Stars](https://img.shields.io/github/stars/caol64/wenyan-cli?style=social)](https://github.com/caol64/wenyan-cli)
 
-<video src="./demo/wenyan-demo.mp4" controls width="100%">
-  您的浏览器不支持视频播放，请<a href="./demo/wenyan-demo.mp4">下载演示视频</a>观看。
-</video>
+https://github.com/user-attachments/assets/0b6b72ad-b3d4-4446-a83d-6cdd4614aa54
 
 ## 简介
 
