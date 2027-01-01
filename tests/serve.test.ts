@@ -271,7 +271,7 @@ describe("serve.ts", () => {
     });
 
     describe("Publish Endpoint", () => {
-        it("should forward comment and crop options from uploaded json to publishToWechatDraft", async () => {
+        it("should forward digest, comment and crop options from uploaded json to publishToWechatDraft", async () => {
             mock.method(console, "log", mock.fn());
 
             const previousAppId = process.env.WECHAT_APP_ID;
@@ -324,6 +324,7 @@ describe("serve.ts", () => {
                     title: "测试文章",
                     content: `<p>测试内容</p><img src="asset://${imageFileId}" />`,
                     author: "测试作者",
+                    digest: "自定义文章摘要",
                     source_url: "https://example.com",
                     pic_crop_235_1: "0_0_1_1",
                     pic_crop_1_1: "0_0_0.425532_1",
@@ -361,6 +362,7 @@ describe("serve.ts", () => {
 
                 const publishOptions = publishDraftMock.mock.calls[0].arguments[1];
                 assert.ok(publishOptions);
+                assert.equal(publishOptions.digest, "自定义文章摘要");
                 assert.equal(publishOptions.pic_crop_235_1, "0_0_1_1");
                 assert.equal(publishOptions.pic_crop_1_1, "0_0_0.425532_1");
                 assert.equal(publishOptions.need_open_comment, 1);
