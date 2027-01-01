@@ -179,6 +179,7 @@ export async function serveCommand(options: ServeOptions) {
                         cover: gzhContent.cover,
                         author: gzhContent.author,
                         source_url: gzhContent.source_url,
+                        digest: gzhContent.digest,
                         pic_crop_235_1: gzhContent.pic_crop_235_1,
                         pic_crop_1_1: gzhContent.pic_crop_1_1,
                         need_open_comment: gzhContent.need_open_comment,
