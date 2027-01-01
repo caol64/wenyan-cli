@@ -380,6 +380,93 @@ describe("serve.ts", () => {
             }
         });
 
+        it("should forward comment options for uploaded image articles without changing defaults", async () => {
+            mock.method(console, "log", mock.fn());
+
+            const previousAppId = process.env.WECHAT_APP_ID;
+            const previousAppSecret = process.env.WECHAT_APP_SECRET;
+            process.env.WECHAT_APP_ID = "test-app-id";
+            process.env.WECHAT_APP_SECRET = "test-app-secret";
+
+            try {
+                const publishModule = await import("@wenyan-md/core/publish");
+                mock.method(publishModule.WechatPublisher.prototype, "getAccessTokenWithCache", async () => "mock-access-token");
+                mock.method(publishModule.WechatPublisher.prototype, "uploadImage", async () => ({
+                    media_id: "mock-upload-media-id",
+                    url: "https://mmbiz.qpic.cn/mock-uploaded-image",
+                }));
+                const publishDraftMock = mock.method(
+                    publishModule.WechatPublisher.prototype,
+                    "publishToDraft",
+                    async () => ({ media_id: "mock-media-id-123" }),
+                );
+
+                serverProcess = serveCommand({ port: testPort });
+                baseUrl = `http://localhost:${testPort}`;
+                await new Promise((resolve) => setTimeout(resolve, 200));
+
+                const uploadFile = async (filename: string, contentType: string, content: string) => {
+                    const boundary = "----testimagecommentupload";
+                    const body = [
+                        `--${boundary}`,
+                        `Content-Disposition: form-data; name="file"; filename="${filename}"`,
+                        `Content-Type: ${contentType}`,
+                        "",
+                        content,
+                        `--${boundary}--`,
+                    ].join("\r\n");
+                    const res = await makeRequest("POST", "/upload", {
+                        headers: { "Content-Type": `multipart/form-data; boundary=${boundary}` },
+                        body,
+                    });
+                    assert.equal(res.statusCode, 200);
+                    return res.body.data.fileId;
+                };
+
+                const imageFileId = await uploadFile("cover.png", "image/png", "fake-image-content");
+                for (const [index, flags, expected] of [
+                    [0, { need_open_comment: 1, only_fans_can_comment: 1 }, [1, 1]],
+                    [1, { need_open_comment: 1, only_fans_can_comment: 0 }, [1, 0]],
+                    [2, { need_open_comment: 0, only_fans_can_comment: 0 }, [0, 0]],
+                    [3, {}, [0, 0]],
+                ] as const) {
+                    const fileId = await uploadFile("article.json", "application/json", JSON.stringify({
+                        title: `测试图片文章 ${index}`,
+                        content: "测试图片正文",
+                        author: "测试作者",
+                        image_list: [`asset://${imageFileId}`],
+                        ...flags,
+                    }));
+                    const publishRes = await makeRequest("POST", "/publish", {
+                        body: { fileId, appId: "test-app-id" },
+                    });
+                    assert.equal(publishRes.statusCode, 200);
+                    assert.equal(publishRes.body.media_id, "mock-media-id-123");
+                    const options = publishDraftMock.mock.calls[index].arguments[1];
+                    assert.ok(options);
+                    assert.equal(options.article_type, "newspic");
+                    assert.equal(options.title, `测试图片文章 ${index}`);
+                    assert.equal(options.content, "测试图片正文");
+                    assert.equal(options.author, "测试作者");
+                    assert.equal(options.thumb_media_id, "mock-upload-media-id");
+                    assert.deepEqual(options.image_info?.image_list, [{ image_media_id: "mock-upload-media-id" }]);
+                    assert.deepEqual([options.need_open_comment, options.only_fans_can_comment], expected);
+                }
+                assert.equal(publishDraftMock.mock.callCount(), 4);
+            } finally {
+                if (previousAppId === undefined) {
+                    delete process.env.WECHAT_APP_ID;
+                } else {
+                    process.env.WECHAT_APP_ID = previousAppId;
+                }
+                if (previousAppSecret === undefined) {
+                    delete process.env.WECHAT_APP_SECRET;
+                } else {
+                    process.env.WECHAT_APP_SECRET = previousAppSecret;
+                }
+            }
+        });
+
         it("should reject publish without fileId", async () => {
             mock.method(console, "log", mock.fn());
 
