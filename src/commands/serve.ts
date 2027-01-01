@@ -163,6 +163,8 @@ export async function serveCommand(options: ServeOptions) {
                         images: gzhContent.image_list,
                         cover: gzhContent.cover,
                         author: gzhContent.author,
+                        need_open_comment: gzhContent.need_open_comment,
+                        only_fans_can_comment: gzhContent.only_fans_can_comment,
                     },
                     {
                         appId: body.appId,
